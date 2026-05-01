@@ -1,6 +1,16 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
+import { provideStore } from '@ngrx/store';
+import { provideRouter } from '@angular/router';
 import { App } from './app/app';
+import { BookReducer } from './app/books/book.reducer';
+import { routes } from './app/app.routes';
+import { provideEffects } from '@ngrx/effects';
+import { BookEffects } from './app/books/book.effects';
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+bootstrapApplication(App, {
+  providers: [
+    provideStore({ book: BookReducer }),
+    provideRouter(routes),
+    provideEffects([BookEffects]),
+  ],
+});

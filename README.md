@@ -1,59 +1,70 @@
-# BookManagement
+# 📚 Angular NgRx Book Management App
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.5.
+A simple but complete Angular application demonstrating **NgRx state management** with real-world patterns.
 
-## Development server
+## 🚀 Features
+- Add / Remove Books
+- Global Store using NgRx
+- Actions & Reducers
+- Selecting state using selectors
+- Effects for async operations
+- Success / Failure action handling
+- Service integration (simulated API)
 
-To start a local development server, run:
+## 🧠 Technologies Used
+- Angular 17+
+- NgRx Store
+- NgRx Effects
+- RxJS
+- TypeScript
 
-```bash
-ng serve
-```
+## 📁 Project Structure
+src/app  
+│── books/  
+│   ├── book.actions.ts  
+│   ├── book.reducer.ts  
+│   ├── book.effects.ts  
+│   ├── book.service.ts  
+│── models/  
+│   └── book.ts  
+│── book-list/  
+│   ├── book-list.ts  
+│   ├── book-list.html  
+│── app.routes.ts  
+│── app.ts  
+│── main.ts  
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🏗 How It Works
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### 1. Actions
+```ts
+export const AddBook = createAction('[Book] Add Book', props<{ id: string; title: string; author: string }>());
+export const AddBookSuccess = createAction('[Book] Add Book Success', props<{ book: Book }>());
+export const AddBookFailure = createAction('[Book] Add Book Failure', props<{ error: any }>());
+export const RemoveBook = createAction('[Book] Remove Book', props<{ bookId: string }>());
+2. Reducer
+export const bookReducer = createReducer(
+  initialState,
+  on(AddBookSuccess, (state, { book }) => [...state, book]),
+  on(RemoveBook, (state, { bookId }) => state.filter(b => b.id !== bookId))
+);
+3. effects
+addBook$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AddBook),
+    mergeMap(action =>
+      this.bookService.addBook(action).pipe(
+        map(book => AddBookSuccess({ book })),
+        catchError(error => of(AddBookFailure({ error })))
+      )
+    )
+  )
+);
+4. services
+addBook(book: Book) {
+  return of(book); // simulate API
+}
+5. component
+addBook(id: string, title: string, author: string) {
+  this.store.dispatch(AddBook({ id, title, author }));
+}
